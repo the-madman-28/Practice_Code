@@ -1,0 +1,65 @@
+#include <vector>
+#include <string>
+#include <unordered_map>
+#include <algorithm>
+#include <numeric>
+
+using namespace std;
+
+class DSU {
+    vector<int> parent, rank;
+public:
+    DSU(int n) : parent(n), rank(n, 0) {
+        iota(parent.begin(), parent.end(), 0);
+    }
+
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    void unite(int a, int b) {
+        int ra = find(a);
+        int rb = find(b);
+        if (ra == rb) return;
+        if (rank[ra] < rank[rb]) swap(ra, rb);
+        parent[rb] = ra;
+        if (rank[ra] == rank[rb]) rank[ra]++;
+    }
+};
+
+class Solution {
+public:
+    string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
+        int n = static_cast<int>(s.size());
+        DSU dsu(n);
+
+        for (const auto& p : pairs) {
+            dsu.unite(p[0], p[1]);
+        }
+
+        unordered_map<int, vector<int>> components;
+        components.reserve(n);
+        for (int i = 0; i < n; ++i) {
+            components[dsu.find(i)].push_back(i);
+        }
+
+        string ans(n, ' ');
+        for (auto& [root, indices] : components) {
+            string chars;
+            chars.reserve(indices.size());
+            for (int idx : indices) {
+                chars.push_back(s[idx]);
+            }
+            sort(chars.begin(), chars.end());
+            // indices are already in ascending order (0..n-1)
+            for (size_t i = 0; i < indices.size(); ++i) {
+                ans[indices[i]] = chars[i];
+            }
+        }
+
+        return ans;
+    }
+};
