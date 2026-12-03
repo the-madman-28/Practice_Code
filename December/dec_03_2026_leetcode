@@ -1,0 +1,93 @@
+class Solution {
+public:
+    vector<int> sortItems(int n, int m, vector<int>& group,
+                          vector<vector<int>>& beforeItems) {
+
+        // Assign a unique group to every ungrouped item
+        for (int i = 0; i < n; i++) {
+            if (group[i] == -1) {
+                group[i] = m++;
+            }
+        }
+
+        // Graphs for items and groups
+        vector<vector<int>> itemGraph(n);
+        vector<vector<int>> groupGraph(m);
+
+        vector<int> itemIndegree(n, 0);
+        vector<int> groupIndegree(m, 0);
+
+        // Build both graphs
+        for (int i = 0; i < n; i++) {
+            for (int prev : beforeItems[i]) {
+
+                itemGraph[prev].push_back(i);
+                itemIndegree[i]++;
+
+                // Add group dependency only if groups differ
+                if (group[prev] != group[i]) {
+                    groupGraph[group[prev]].push_back(group[i]);
+                    groupIndegree[group[i]]++;
+                }
+            }
+        }
+
+        // Topological sort for items
+        auto topoSort = [](vector<vector<int>>& graph,
+                           vector<int>& indegree) {
+
+            vector<int> order;
+            queue<int> q;
+
+            for (int i = 0; i < indegree.size(); i++) {
+                if (indegree[i] == 0) {
+                    q.push(i);
+                }
+            }
+
+            while (!q.empty()) {
+                int node = q.front();
+                q.pop();
+
+                order.push_back(node);
+
+                for (int next : graph[node]) {
+                    indegree[next]--;
+
+                    if (indegree[next] == 0) {
+                        q.push(next);
+                    }
+                }
+            }
+
+            return order;
+        };
+
+        // Sort groups and items
+        vector<int> groupOrder = topoSort(groupGraph, groupIndegree);
+        vector<int> itemOrder = topoSort(itemGraph, itemIndegree);
+
+        // Check for cycles
+        if (groupOrder.size() != m || itemOrder.size() != n) {
+            return {};
+        }
+
+        // Store sorted items by group
+        vector<vector<int>> itemsInGroup(m);
+
+        for (int item : itemOrder) {
+            itemsInGroup[group[item]].push_back(item);
+        }
+
+        // Build final answer according to group order
+        vector<int> ans;
+
+        for (int g : groupOrder) {
+            for (int item : itemsInGroup[g]) {
+                ans.push_back(item);
+            }
+        }
+
+        return ans;
+    }
+};
