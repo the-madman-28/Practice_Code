@@ -1,0 +1,31 @@
+
+class Solution {
+  public:
+    void dfs(int node, int src, vector<vector<int>>& adj,
+             vector<vector<int>>& ans, vector<bool>& vis) {
+
+        vis[node] = true;
+
+        for (int v : adj[node]) {
+            if (!vis[v]) {
+                ans[v].push_back(src);
+                dfs(v, src, adj, ans, vis);
+            }
+        }
+    }
+
+    vector<vector<int>> findAncestors(vector<vector<int>> &adj) {
+        int V = adj.size();
+
+        vector<vector<int>> ans(V);
+
+        // Consider every vertex as a potential ancestor
+        for (int i = 0; i < V; i++) {
+            vector<bool> vis(V, false);
+
+            dfs(i, i, adj, ans, vis);
+        }
+
+        return ans;
+    }
+};
