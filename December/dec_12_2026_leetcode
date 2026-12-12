@@ -1,0 +1,43 @@
+
+class Solution {
+public:
+    long long maxProduct(vector<int>& nums) {
+        const long long M = 100000;
+
+        int n = nums.size();
+
+        // Find two largest absolute values
+        long long first = 0, second = 0;
+
+        for (int x : nums) {
+            long long val = abs((long long)x);
+
+            if (val >= first) {
+                second = first;
+                first = val;
+            }
+            else if (val > second) {
+                second = val;
+            }
+        }
+
+        // Case 1: Replacement is included in the triplet
+        long long ans = M * first * second;
+
+        // Case 2: Replacement is not included
+        // Possible only when n >= 4
+        if (n >= 4) {
+            sort(nums.begin(), nums.end());
+
+            long long p1 = 1LL * nums[n-1] *
+                           nums[n-2] * nums[n-3];
+
+            long long p2 = 1LL * nums[0] *
+                           nums[1] * nums[n-1];
+
+            ans = max(ans, max(p1, p2));
+        }
+
+        return ans;
+    }
+};
