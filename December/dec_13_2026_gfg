@@ -1,0 +1,51 @@
+
+class Solution {
+public:
+    int longestCycle(vector<vector<int>>& adj) {
+        int n = adj.size();
+
+        vector<int> visited(n, 0);
+        vector<int> visitedTime(n, -1);
+
+        int ans = -1;
+
+        for (int i = 0; i < n; i++) {
+
+            if (visited[i])
+                continue;
+
+            int node = i;
+            int step = 0;
+
+            // Traverse the current path
+            while (node != -1 && !visited[node]) {
+
+                visited[node] = 1;
+                visitedTime[node] = step++;
+
+                if (adj[node].empty()) {
+                    node = -1;
+                } else {
+                    node = adj[node][0];
+                }
+            }
+
+            // Check whether a cycle exists
+            if (node != -1 && visitedTime[node] != -1) {
+                ans = max(ans, step - visitedTime[node]);
+            }
+
+            // Reset timestamps for this traversal
+            node = i;
+
+            while (node != -1 && visitedTime[node] != -1) {
+                int next = adj[node].empty() ? -1 : adj[node][0];
+
+                visitedTime[node] = -1;
+                node = next;
+            }
+        }
+
+        return ans;
+    }
+};
