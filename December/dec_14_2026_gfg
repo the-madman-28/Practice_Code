@@ -1,0 +1,87 @@
+
+class Solution {
+    void dfs1(int u, vector<vector<int>>& adj,
+              vector<int>& vis, vector<int>& order) {
+        vis[u] = 1;
+
+        for (int v : adj[u]) {
+            if (!vis[v])
+                dfs1(v, adj, vis, order);
+        }
+
+        order.push_back(u);
+    }
+
+    void dfs2(int u, vector<vector<int>>& rev,
+              vector<int>& comp, int id, int& cnt) {
+        comp[u] = id;
+        cnt++;
+
+        for (int v : rev[u]) {
+            if (comp[v] == -1)
+                dfs2(v, rev, comp, id, cnt);
+        }
+    }
+
+public:
+    int reachableRooms(int n, vector<vector<int>>& gates) {
+        vector<vector<int>> adj(n), rev(n);
+
+        for (auto& e : gates) {
+            int u = e[0] - 1;
+            int v = e[1] - 1;
+
+            adj[u].push_back(v);
+            rev[v].push_back(u);
+        }
+
+        // Step 1: Find finishing order
+        vector<int> vis(n, 0), order;
+
+        for (int i = 0; i < n; i++) {
+            if (!vis[i])
+                dfs1(i, adj, vis, order);
+        }
+
+        // Step 2: Find SCCs in reversed graph
+        vector<int> comp(n, -1);
+        vector<int> sz;
+        int id = 0;
+
+        reverse(order.begin(), order.end());
+
+        for (int u : order) {
+            if (comp[u] == -1) {
+                int cnt = 0;
+                dfs2(u, rev, comp, id, cnt);
+                sz.push_back(cnt);
+                id++;
+            }
+        }
+
+        // Step 3: Calculate outdegree of each SCC
+        vector<int> out(id, 0);
+
+        for (auto& e : gates) {
+            int u = e[0] - 1;
+            int v = e[1] - 1;
+
+            if (comp[u] != comp[v]) {
+                out[comp[u]]++;
+            }
+        }
+
+        // Step 4: Find the unique sink SCC
+        int sinkCount = 0;
+        int ans = 0;
+
+        for (int i = 0; i < id; i++) {
+            if (out[i] == 0) {
+                sinkCount++;
+                ans = sz[i];
+            }
+        }
+
+        return (sinkCount == 1) ? ans : 0;
+    }
+};
