@@ -1,0 +1,24 @@
+
+class Solution {
+public:
+    int longestEqualK(vector<int>& arr, int k) {
+        multiset<int> window;
+        long long sum = 0;
+        int left = 0, ans = 0;
+
+        for (int right = 0; right < arr.size(); right++) {
+            window.insert(arr[right]);
+            sum += arr[right];
+
+            while (1LL * (*window.rbegin()) * window.size() - sum > k) {
+                sum -= arr[left];
+                window.erase(window.find(arr[left]));
+                left++;
+            }
+
+            ans = max(ans, right - left + 1);
+        }
+
+        return ans;
+    }
+};
