@@ -1,0 +1,27 @@
+
+class Solution {
+  public:
+    vector<int> bitonicArray(int n, int l, int r) {
+        int d = r - l;
+
+        if (n - 1 > 2 * d) {
+            return {-1};
+        }
+
+        int p = max(1, n - 1 - d);
+
+        vector<int> ans;
+
+        // Strictly increasing part
+        for (int i = r - p; i <= r; i++) {
+            ans.push_back(i);
+        }
+
+        // Strictly decreasing part
+        for (int i = r - 1; i >= r - (n - 1 - p); i--) {
+            ans.push_back(i);
+        }
+
+        return ans;
+    }
+};
