@@ -1,0 +1,48 @@
+
+class Solution {
+  public:
+    int subarrayRanges(vector<int>& arr) {
+        int n = arr.size();
+
+        long long maxSum = 0, minSum = 0;
+        stack<int> st;
+
+        // Calculate contribution as maximum
+        for (int i = 0; i <= n; i++) {
+            while (!st.empty() &&
+                   (i == n || arr[st.top()] < arr[i])) {
+
+                int mid = st.top();
+                st.pop();
+
+                int left = st.empty() ? mid + 1 : mid - st.top();
+                int right = i - mid;
+
+                maxSum += 1LL * arr[mid] * left * right;
+            }
+
+            st.push(i);
+        }
+
+        while (!st.empty()) st.pop();
+
+        // Calculate contribution as minimum
+        for (int i = 0; i <= n; i++) {
+            while (!st.empty() &&
+                   (i == n || arr[st.top()] > arr[i])) {
+
+                int mid = st.top();
+                st.pop();
+
+                int left = st.empty() ? mid + 1 : mid - st.top();
+                int right = i - mid;
+
+                minSum += 1LL * arr[mid] * left * right;
+            }
+
+            st.push(i);
+        }
+
+        return maxSum - minSum;
+    }
+};
