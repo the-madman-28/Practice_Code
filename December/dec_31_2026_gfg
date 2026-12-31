@@ -1,0 +1,61 @@
+
+class Solution {
+  public:
+    vector<int> rotation(int n) {
+        vector<int> bit(n + 1, 0);
+        vector<int> ans(n);
+
+        // Initialize Fenwick Tree with all positions available
+        for (int i = 1; i <= n; i++) {
+            bit[i] = i & -i;
+        }
+
+        auto update = [&](int i, int val) {
+            while (i <= n) {
+                bit[i] += val;
+                i += i & -i;
+            }
+        };
+
+        auto query = [&](int i) {
+            int sum = 0;
+            while (i > 0) {
+                sum += bit[i];
+                i -= i & -i;
+            }
+            return sum;
+        };
+
+        auto kth = [&](int k) {
+            int idx = 0;
+            int mask = 1 << 17;
+
+            while (mask > 0) {
+                int next = idx + mask;
+
+                if (next <= n && bit[next] < k) {
+                    idx = next;
+                    k -= bit[next];
+                }
+
+                mask >>= 1;
+            }
+
+            return idx + 1;
+        };
+
+        int pos = 0;
+
+        for (int k = 1; k <= n; k++) {
+            // Position of the k-th available slot
+            pos = (pos + k) % (n - k + 1);
+
+            int idx = kth(pos + 1);
+
+            ans[idx - 1] = k;
+            update(idx, -1);
+        }
+
+        return ans;
+    }
+};
