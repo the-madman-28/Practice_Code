@@ -1,0 +1,56 @@
+
+class Solution {
+  public:
+    int goodIndices(vector<int> &arr) {
+        int n = arr.size();
+
+        vector<int> state(n, 0);
+        vector<bool> good(n, false);
+
+        function<bool(int)> dfs = [&](int i) -> bool {
+            // Jump outside the array
+            if (i < 0 || i >= n)
+                return true;
+
+            // Cycle detected
+            if (state[i] == 1)
+                return false;
+
+            // Already processed
+            if (state[i] == 2)
+                return good[i];
+
+            // Zero means bad
+            if (arr[i] == 0) {
+                state[i] = 2;
+                good[i] = false;
+                return false;
+            }
+
+            state[i] = 1;
+
+            int next = i + arr[i];
+
+            bool result = dfs(next);
+
+            state[i] = 2;
+            good[i] = result;
+
+            return result;
+        };
+
+        int ans = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (state[i] == 0) {
+                if (dfs(i))
+                    ans++;
+            } 
+            else if (good[i]) {
+                ans++;
+            }
+        }
+
+        return ans;
+    }
+};
